@@ -1,0 +1,7 @@
+Flask
+pypdf
+pdf2docx
+Pillow
+reportlab
+werkzeug
+pymupdf

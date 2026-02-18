@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" style="padding: 40px 0;">
+    <div class="container">
+        <h1>{{ tool_name }}</h1>
+        <p>Easily {{ tool_name | lower }} with our free tool.</p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="glass-panel" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+        <form action="{{ request.path }}" method="POST" enctype="multipart/form-data" id="upload-form">
+            <div class="upload-area" id="drop-zone">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Select PDF file{% if tool_id == 'merge' %}s{% endif %}</h3>
+                <p>or drop file{% if tool_id == 'merge' %}s{% endif %} here</p>
+                <input type="file" name="files" id="file-input" class="file-input" accept=".pdf" {% if tool_id == 'merge' %}multiple{% endif %} style="display: none;">
+                <button type="button" class="btn-primary" onclick="document.getElementById('file-input').click()">Select PDF files</button>
+            </div>
+            
+            <div id="file-list" style="margin-bottom: 20px; text-align: left;"></div>
+
+            <!-- Tool Specific Options -->
+            {% if tool_id == 'rotate' %}
+            <div class="options-area" style="margin-bottom: 20px;">
+                <label>Rotation Angle: </label>
+                <select name="angle" style="padding: 10px; border-radius: 5px;">
+                    <option value="90">90 Degrees Clockwise</option>
+                    <option value="180">180 Degrees</option>
+                    <option value="270">270 Degrees Clockwise</option>
+                </select>
+            </div>
+            {% endif %}
+
+            {% if tool_id == 'split' %}
+            <div id="split-options" style="margin-bottom: 20px; text-align: left; display:none;">
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px;">Split Options</h4>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <label style="margin-right: 15px;">Range Mode:</label>
+                        <button type="button" class="btn-primary" style="padding: 5px 15px; background: var(--accent-primary); font-size: 0.9rem;">Custom Ranges</button>
+                    </div>
+
+                    <div id="ranges-container">
+                        <!-- Initial Range -->
+                        <div class="range-row" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                            <span>Range 1:</span>
+                            <input type="number" name="start_page[]" placeholder="From" min="1" class="page-input" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 80px;">
+                            <span>to</span>
+                            <input type="number" name="end_page[]" placeholder="To" min="1" class="page-input" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 80px;">
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="addRange()" style="background: transparent; border: 1px solid var(--accent-primary); color: var(--accent-primary); padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-top: 5px;">
+                        <i class="fas fa-plus"></i> Add Range
+                    </button>
+
+                    <div style="margin-top: 15px;">
+                        <label style="display: flex; align-items: center; cursor: pointer;">
+                            <input type="checkbox" name="merge_ranges" value="true" style="margin-right: 10px; width: 18px; height: 18px;">
+                            Merge all ranges in one PDF file
+                        </label>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+             {% if tool_id == 'watermark' %}
+            <div class="options-area" style="margin-bottom: 20px;">
+                <label>Watermark Text: </label>
+                <input type="text" name="watermark_text" placeholder="Confidential" style="padding: 10px; border-radius: 5px;">
+            </div>
+            {% endif %}
+
+            {% if tool_id == 'unlock' %}
+            <div class="options-area" style="margin-bottom: 20px;">
+                <label>Password: </label>
+                <input type="password" name="password" placeholder="Enter PDF Password" style="padding: 10px; border-radius: 5px;">
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                {{ tool_name }} <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileList = document.getElementById('file-list');
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        fileInput.files = e.dataTransfer.files;
+        updateFileList();
+    });
+
+    fileInput.addEventListener('change', updateFileList);
+
+    function updateFileList() {
+        fileList.innerHTML = '';
+        if (fileInput.files.length > 0) {
+            const ul = document.createElement('ul');
+            ul.style.listStyle = 'none';
+            for (const file of fileInput.files) {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-file-pdf"></i> ${file.name} <span style="font-size: 0.8em; color: gray;">(${(file.size/1024/1024).toFixed(2)} MB)</span>`;
+                li.style.padding = '5px 0';
+                ul.appendChild(li);
+            }
+            fileList.appendChild(ul);
+            
+            // Show split options if on split page
+            const splitOptions = document.getElementById('split-options');
+            if (splitOptions) {
+                splitOptions.style.display = 'block';
+            }
+        }
+    }
+
+    // Split Tool Functions
+    function addRange() {
+        const container = document.getElementById('ranges-container');
+        const count = container.children.length + 1;
+        const div = document.createElement('div');
+        div.className = 'range-row';
+        div.style.cssText = 'display: flex; gap: 10px; align-items: center; margin-bottom: 10px;';
+        div.innerHTML = `
+            <span>Range ${count}:</span>
+            <input type="number" name="start_page[]" placeholder="From" min="1" class="page-input" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 80px;">
+            <span>to</span>
+            <input type="number" name="end_page[]" placeholder="To" min="1" class="page-input" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 80px;">
+            <button type="button" onclick="this.parentElement.remove()" style="color: #ff4d4d; border: none; background: none; cursor: pointer; font-size: 1.2rem;">&times;</button>
+        `;
+        container.appendChild(div);
+    }
+</script>
+{% endblock %}

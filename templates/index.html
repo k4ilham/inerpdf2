@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>Every tool you need to work with PDFs in <span class="hero-gradient-text">one place</span></h1>
+        <p>Merge, split, compress, convert, rotate, unlock and watermark PDFs with just a few clicks. All 100% FREE and easy to use!</p>
+        <a href="#tools" class="btn-primary">Explore Tools <i class="fas fa-arrow-down" style="margin-left: 8px;"></i></a>
+    </div>
+</section>
+
+<section id="tools" class="container">
+    <div class="tools-grid">
+        <!-- Merge PDF -->
+        <a href="/merge" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-object-group"></i>
+            </div>
+            <div class="tool-title">Merge PDF</div>
+            <div class="tool-desc">Combine PDFs in the order you want with the easiest PDF merger available.</div>
+        </a>
+
+        <!-- Split PDF -->
+        <a href="/split" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-cut"></i>
+            </div>
+            <div class="tool-title">Split PDF</div>
+            <div class="tool-desc">Separate one page or a whole set for easy conversion into independent PDF files.</div>
+        </a>
+
+        <!-- Compress PDF -->
+        <a href="/compress" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-compress-arrows-alt"></i>
+            </div>
+            <div class="tool-title">Compress PDF</div>
+            <div class="tool-desc">Reduce file size while optimizing for maximal PDF quality.</div>
+        </a>
+
+        <!-- PDF to Word -->
+        <a href="/convert-pdf-to-word" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-file-word"></i>
+            </div>
+            <div class="tool-title">PDF to Word</div>
+            <div class="tool-desc">Convert your PDF to editable WORD documents with high accuracy.</div>
+        </a>
+
+        <!-- PDF to JPG -->
+        <a href="/convert-pdf-to-jpg" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-file-image"></i>
+            </div>
+            <div class="tool-title">PDF to JPG</div>
+            <div class="tool-desc">Extract images from your PDF or save each page as a separate JPG file.</div>
+        </a>
+
+        <!-- Rotate PDF -->
+        <a href="/rotate" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-sync-alt"></i>
+            </div>
+            <div class="tool-title">Rotate PDF</div>
+            <div class="tool-desc">Rotate your PDFs the way you need them. You can even rotate multiple PDFs at once!</div>
+        </a>
+
+        <!-- Unlock PDF -->
+        <a href="/unlock" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-unlock-alt"></i>
+            </div>
+            <div class="tool-title">Unlock PDF</div>
+            <div class="tool-desc">Remove PDF password security, giving you the freedom to use your PDFs as you want.</div>
+        </a>
+
+        <!-- Watermark PDF -->
+        <a href="/watermark" class="tool-card glass-panel">
+            <div class="tool-icon">
+                <i class="fas fa-stamp"></i>
+            </div>
+            <div class="tool-title">Watermark PDF</div>
+            <div class="tool-desc">Stamp an image or text over your PDF in seconds. Typography, transparency and position.</div>
+        </a>
+    </div>
+</section>
+{% endblock %}
